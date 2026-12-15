@@ -23,6 +23,7 @@
   "build": {
     "appId": "com.todbot.electron-hid-toy",
     "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "npmRebuild": false,
     "files": [
       "out/**/*"
     ],
