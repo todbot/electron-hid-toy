@@ -7,7 +7,7 @@
   "repository": "todbot/electron-hid-toy",
   "main": "./out/main/index.js",
   "scripts": {
-    "postinstall": "install-electron",
+    "prepare": "install-electron",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
