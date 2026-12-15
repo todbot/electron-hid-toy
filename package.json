@@ -54,5 +54,10 @@
     "react-bootstrap": "^2.10.10",
     "react-dom": "^19.2.9",
     "vite": "^8.4.0"
+  },
+  "overrides": {
+    "tar": "^8.0.2",
+    "minimatch@^9": "^11.0.8",
+    "minimatch@^10": "^11.0.8"
   }
 }
