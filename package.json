@@ -1,6 +1,6 @@
 {
   "name": "electron-hid-toy",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Play with Electron and node-hid",
   "author": "Tod Kurt <todbotdotcom@gmail.com> (https://github.com/todbot)",
   "license": "ISC",
