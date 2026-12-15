@@ -5,11 +5,14 @@
   "author": "Tod Kurt <todbotdotcom@gmail.com> (https://github.com/todbot)",
   "license": "ISC",
   "repository": "todbot/electron-hid-toy",
+  "main": "./out/main/index.js",
   "scripts": {
-    "dev": "electron-webpack dev",
-    "compile": "electron-webpack",
-    "dist": "yarn compile && electron-builder",
-    "dist:dir": "yarn dist --dir -c.compression=store -c.mac.identity=null"
+    "postinstall": "install-electron",
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "dist": "npm run build && electron-builder",
+    "dist:dir": "npm run build && electron-builder --dir -c.compression=store -c.mac.identity=null"
   },
   "keywords": [
     "hid",
@@ -20,7 +23,9 @@
   "build": {
     "appId": "com.todbot.electron-hid-toy",
     "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
-    "afterSign": "pkg/notarize.js",
+    "files": [
+      "out/**/*"
+    ],
     "mac": {
       "target": "zip",
       "category": "public.app-category.utilities",
@@ -28,7 +33,8 @@
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "entitlements": "./pkg/entitlements.mac.inherit.plist",
-      "entitlementsInherit": "./pkg/entitlements.mac.inherit.plist"
+      "entitlementsInherit": "./pkg/entitlements.mac.inherit.plist",
+      "notarize": true
     },
     "win": {
       "target": "zip",
@@ -36,19 +42,17 @@
     }
   },
   "dependencies": {
-    "bootstrap": "^4.6.0",
-    "node-hid": "^2.1.2",
-    "react": "^17.0.2",
-    "react-bootstrap": "^1.6.1",
-    "react-dom": "^17.0.2",
-    "source-map-support": "^0.5.19"
+    "node-hid": "^3.4.0"
   },
   "devDependencies": {
-    "@babel/preset-react": "^7.14.5",
-    "electron": "^18.3.15",
-    "electron-builder": "^22.4.1",
-    "electron-notarize": "^1.1.0",
-    "electron-webpack": "^2.8.2",
-    "webpack": "~4.42.1"
+    "@vitejs/plugin-react": "^6.3.0",
+    "bootstrap": "^5.3.9",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "react": "^19.2.9",
+    "react-bootstrap": "^2.10.10",
+    "react-dom": "^19.2.9",
+    "vite": "^8.4.0"
   }
 }

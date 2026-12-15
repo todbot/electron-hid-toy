@@ -1,70 +1,48 @@
-'use strict'
-
-import { app, BrowserWindow } from 'electron'
-import * as path from 'path'
-import { format as formatUrl } from 'url'
-
-const isDevelopment = process.env.NODE_ENV !== 'production'
-
-// test we can load node-hid in main process
-var HID = require('node-hid')
-console.log("HID devices:", HID.devices())
-
-// global reference to mainWindow (necessary to prevent window from being garbage collected)
-let mainWindow
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { join } from 'path'
+import HID from 'node-hid'
 
 function createMainWindow() {
-  const window = new BrowserWindow( {
+  const window = new BrowserWindow({
     width: 1024,
     height: 600,
-    webPreferences: { nodeIntegration: true, contextIsolation: false }
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js')
+    }
   })
 
-  if (isDevelopment) {
-    window.webContents.openDevTools({mode:'detach'})
-  }
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https:')) shell.openExternal(url)
+    return { action: 'deny' }
+  })
+  window.webContents.on('will-navigate', (event) => event.preventDefault())
 
-  if (isDevelopment) {
-    window.loadURL(`http://localhost:${process.env.ELECTRON_WEBPACK_WDS_PORT}`)
+  // set by electron-vite dev server
+  if (process.env.ELECTRON_RENDERER_URL) {
+    window.loadURL(process.env.ELECTRON_RENDERER_URL)
+    window.webContents.openDevTools({ mode: 'detach' })
   }
   else {
-    window.loadURL(formatUrl({
-      pathname: path.join(__dirname, 'index.html'),
-      protocol: 'file',
-      slashes: true
-    }))
+    window.loadFile(join(__dirname, '../renderer/index.html'))
   }
-
-  window.on('closed', () => {
-    mainWindow = null
-  })
-
-  window.webContents.on('devtools-opened', () => {
-    window.focus()
-    setImmediate(() => {
-      window.focus()
-    })
-  })
-
-  return window
 }
 
-// quit application when all windows are closed
+app.whenReady().then(() => {
+  // node-hid lives in main process, renderer is sandboxed
+  ipcMain.handle('hid:devices', () => HID.devicesAsync())
+  ipcMain.handle('app:versions', () => ({
+    electron: process.versions.electron,
+    chrome: process.versions.chrome,
+    node: process.versions.node
+  }))
+
+  createMainWindow()
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createMainWindow()
+  })
+})
+
 app.on('window-all-closed', () => {
-  // on macOS it is common for applications to stay open until the user explicitly quits
-  if (process.platform !== 'darwin') {
-    app.quit()
-  }
-})
-
-app.on('activate', () => {
-  // on macOS it is common to re-create a window even after all windows have been closed
-  if (mainWindow === null) {
-    mainWindow = createMainWindow()
-  }
-})
-
-// create main BrowserWindow when electron is ready
-app.on('ready', () => {
-  mainWindow = createMainWindow()
+  if (process.platform !== 'darwin') app.quit()
 })

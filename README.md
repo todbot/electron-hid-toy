@@ -2,30 +2,49 @@
 
 A simple Electron app to experiment with `node-hid`.
 
-Also see [electron-hid-test-erb](https://github.com/todbot/electron-hid-test-erb) for a test using [electron-react-boilerplate](https://github.com/electron-react-boilerplate/electron-react-boilerplate/)
+Also see
+[electron-hid-test-erb](https://github.com/todbot/electron-hid-test-erb)
+for a test using
+[electron-react-boilerplate](https://github.com/electron-react-boilerplate/electron-react-boilerplate/)
 
 ![screenshot](./screenshot.png)
 
-Tested on Electron v9.0.5. Originally tested on Electron v1.2.6.
+Tested on Electron v45. Originally tested on Electron v1.2.6.
 
 To use:
 ```
-yarn
-yarn dev
+npm install
+npm run dev
 ```
 
 To build the application:
 ```
-yarn
-yarn dist
+npm install
+npm run dist
 ```
 
-Notes:
-- On MacOS, running `yarn dist` will attempt to sign and notarize the app. This takes several minutes and requires setting the environment variables:
-   - `APPLEID` -- developer Apple ID
-   - `APPLEIDPASS` -- app-specific password for above Apple ID
-   - `TEAM_SHORT_NAME` -- team short name, as provided by `/Applications/Transporter.app/Contents/itms/bin/iTMSTransporter -m provider -u $APPLEID -p $APPLEIDPASSWD`
+How it works:
+- `src/main` -- main process. The only place `node-hid` is loaded.
+  Exposes the device list over IPC.
+- `src/preload` -- exposes `window.hidToy` to the renderer
+  via `contextBridge`
+- `src/renderer` -- React UI. Sandboxed, no Node.js access.
 
-- This project leans heavily on https://github.com/electron-userland/electron-webpack-quick-start
-- This project originally leaned heavily on https://github.com/b52/electron-es6-react
-and http://electron.rocks/electron-builder-explained/
+Notes:
+- On MacOS, running `npm run dist` will attempt to sign and notarize
+  the app. This takes several minutes and requires setting the
+  environment variables:
+   - `APPLE_ID` -- developer Apple ID
+   - `APPLE_APP_SPECIFIC_PASSWORD` -- app-specific password for
+     above Apple ID
+   - `APPLE_TEAM_ID` -- team ID, as shown at
+     https://developer.apple.com/account under "Membership details"
+
+- To build an unsigned app for local testing, use `npm run dist:dir`
+
+- This project is built with https://electron-vite.org/
+  and https://www.electron.build/
+- This project originally leaned heavily on
+  https://github.com/electron-userland/electron-webpack-quick-start,
+  https://github.com/b52/electron-es6-react
+  and http://electron.rocks/electron-builder-explained/
